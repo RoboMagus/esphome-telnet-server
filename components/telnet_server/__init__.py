@@ -26,7 +26,8 @@ TelnetServer = telnet_ns.class_("TelnetServer", cg.Component)
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(): cv.declare_id(TelnetServer),
-        cv.Required(CONF_UARTID): cv.use_id(uart.UARTComponent),
+        # Temporarily optional to test with write_to_clients override functionality
+        cv.Optional(CONF_UARTID): cv.use_id(uart.UARTComponent),
         cv.Optional(CONF_PORT, default=23): cv.port,
         cv.Optional(CONF_BUFFER_SIZE, default=256): cv.uint16_t,
         cv.Optional(CONF_CLIENT_COUNT): sensor.sensor_schema(
@@ -56,8 +57,9 @@ async def to_code(config):
 
     cg.add(var.set_disconnect_delay(config[CONF_DISCONNECT_DELAY].total_milliseconds))
 
-    uart_var = await cg.get_variable(config[CONF_UARTID])
-    cg.add(var.set_uart(uart_var))
+    if CONF_UARTID in config:
+        uart_var = await cg.get_variable(config[CONF_UARTID])
+        cg.add(var.set_uart(uart_var))
 
     if config.get(CONF_BUFFER_SIZE):
         cg.add_define("TELNET_SERVER_BUFFER_SIZE", config.get(CONF_BUFFER_SIZE))

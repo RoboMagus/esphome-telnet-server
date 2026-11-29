@@ -78,7 +78,7 @@ void TelnetServer::on_shutdown() {
 }
 
 void TelnetServer::readSerial() {
-  if (this->uart_->available()) {
+  if (this->uart_ && this->uart_->available()) {
     int len = std::min(sizeof(buffer), this->uart_->available());
     this->uart_->read_array((uint8_t*)buffer, len);
 
@@ -89,13 +89,17 @@ void TelnetServer::readSerial() {
 #endif
 
     // push UART data to all connected telnet clients
-    for (auto const &client : this->clients_) {
-      client->tcp_client->write(buffer, len);
-    }
+    write_to_clients(buffer, len);
 
     // Clear buffer
     memset(buffer, 0, sizeof(buffer));
   }
+}
+
+void TelnetServer::write_to_clients(const char* buffer, int len) {
+    for (auto const &client : this->clients_) {
+      client->tcp_client->write(buffer, len);
+    }
 }
 
 void TelnetServer::cleanup() {

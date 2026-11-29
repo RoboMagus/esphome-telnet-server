@@ -34,6 +34,8 @@ class TelnetServer : public Component {
 
   void set_disconnect_delay(uint32_t disconnect_delay) { this->client_disconnect_delay = disconnect_delay; }
 
+  void write_to_clients(const char* buffer, int len);
+
   void setup() override;
   void dump_config() override;
   void loop() override;
