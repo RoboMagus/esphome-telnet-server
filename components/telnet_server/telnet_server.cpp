@@ -107,7 +107,7 @@ void TelnetServer::cleanup() {
   auto discriminator = [](std::unique_ptr<Client> &client) { return !client->disconnected; };
   auto last_client = std::partition(this->clients_.begin(), this->clients_.end(), discriminator);
   for (auto it = last_client; it != this->clients_.end(); it++) {
-    ESP_LOGD(TAG, "Client %s disconnected @ %6d ms", (*it)->identifier.c_str(), now);
+    ESP_LOGD(TAG, "Client %s disconnected @ %6lu ms", (*it)->identifier.c_str(), now);
     client_disconnect_times[(*it)->identifier] = now;
     clients_updated_ = true;
   }
@@ -136,7 +136,7 @@ void TelnetServer::updateClientSensors() {
           active_clients.insert(it->first);
         }
         else {
-          ESP_LOGD(TAG, "Removing Client %s from sensors after disconnect @ %6dms, now %6dms", it->first.c_str(), it->second, now);
+          ESP_LOGD(TAG, "Removing Client %s from sensors after disconnect @ %6lums, now %6lums", it->first.c_str(), it->second, now);
           itrs.push_back(it);
         }
       }
